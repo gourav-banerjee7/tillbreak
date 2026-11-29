@@ -8,3 +8,22 @@ form{display:flex;flex-wrap:wrap;gap:14px}select{font:inherit;padding:6px;max-wi
 #log{list-style:none;padding:0}#log li{border-top:1px solid var(--l);padding:10px 0;display:grid;grid-template-columns:100px minmax(0,1fr);gap:12px;white-space:pre-wrap;overflow-wrap:anywhere}
 #log b{font-size:14px}.bad{color:var(--bad);font-weight:600}.ok{color:var(--a);font-weight:600}
 @media(max-width:500px){#log li{grid-template-columns:1fr;gap:2px}}
+:root{--card:#fbfdfc}
+@media(prefers-color-scheme:dark){:root{--card:#16241f}}
+nav a{white-space:nowrap}code{font-size:14px}
+.steps,.flow{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:10px;counter-reset:n}
+.steps{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.steps li,.flow li{background:var(--card);border:1px solid var(--l);border-radius:10px;padding:12px 14px;display:grid;gap:4px;counter-increment:n}
+.steps b::before,.flow b::before{content:counter(n);display:inline-grid;place-items:center;width:22px;height:22px;margin-right:8px;border-radius:50%;background:var(--a);color:var(--bg);font-size:13px}
+.flow li{position:relative}.flow li+li::before{content:"";position:absolute;left:24px;top:-11px;height:10px;border-left:2px solid var(--l)}
+.steps span,.flow span{color:var(--m);font-size:15px}
+.dg{margin:8px 0;max-width:560px}.dg svg{width:100%;height:auto;display:block}
+.dg .bx{fill:var(--card);stroke:var(--l);stroke-width:1.5}.dg .atk{stroke:var(--bad);stroke-width:2}.dg .key{stroke:var(--a);stroke-width:2}
+.dg text{fill:var(--fg);font-family:system-ui,sans-serif}.dg .t{font-size:14px;font-weight:600}.dg .st,.dg .n{font-size:12px;fill:var(--m)}.dg .n{fill:var(--fg)}
+.dg .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}.dg .bad{fill:var(--bad)}.dg .m2{font-style:italic}
+.dg .ar,.dg .ar line{stroke:var(--m);stroke-width:1.5;fill:none}.dg .arb{stroke:var(--bad);stroke-dasharray:5 4}.dg .ahd{fill:var(--m)}.dg .ahb{fill:var(--bad)}
+.dg .ll line{stroke:var(--l);stroke-width:1.5;stroke-dasharray:3 5}
+.dg .pill{fill:var(--a)}.dg .pt{fill:var(--bg);font-size:11.5px;font-weight:600;text-anchor:middle}
+.key-list{padding-left:0;list-style:none;display:grid;gap:6px}.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px}.sw-bad{border:2px solid var(--bad)}.sw-d{background:var(--a)}
+.seq{padding-left:22px}.seq li{margin:4px 0}
+button{font:inherit;padding:6px 12px;border-radius:8px;border:1px solid var(--a);background:transparent;color:var(--a);cursor:pointer}

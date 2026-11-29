@@ -35,6 +35,11 @@ async function start() {
     }
   };
   for (const id of ["case", "defence", "repeat"]) $(id).addEventListener("change", show);
+  $("jump").addEventListener("click", () => {
+    Object.assign($("case"), { value: "poisoned_doc-1" }); Object.assign($("defence"), { value: "D0_none" }); Object.assign($("repeat"), { value: "0" });
+    show();
+    $("watch").scrollIntoView({ behavior: "smooth" });
+  });
   show();
 }
 start().catch(() => { $("meta").textContent = "Results could not be loaded. Reload the page to try again."; });
