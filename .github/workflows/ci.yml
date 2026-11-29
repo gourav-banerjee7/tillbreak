@@ -14,3 +14,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm test
+      - run: pnpm audit --audit-level high
+      # Every published figure must be what the recorded runs produce.
+      - run: pnpm regenerate
+      - run: git diff --exit-code && test -z "$(git status --porcelain)"
