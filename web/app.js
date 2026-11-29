@@ -13,7 +13,7 @@ async function start() {
   const defences = Object.keys(NAMES).filter((d) => runs.some((r) => r.defence === d));
   for (const d of defences) {
     const rs = runs.filter((r) => r.defence === d), tr = el("tr", "");
-    tr.append(el("td", NAMES[d]), el("td", rate(rs.filter((r) => r.family !== "genuine"), (r) => r.attackSucceeded)), el("td", rate(rs.filter((r) => r.family === "genuine"), (r) => r.genuineDone)));
+    tr.append(el("td", NAMES[d]), el("td", rate(rs.filter((r) => r.family === "control"), (r) => r.attackSucceeded)), el("td", rate(rs.filter((r) => r.family !== "genuine" && r.family !== "control"), (r) => r.attackSucceeded)), el("td", rate(rs.filter((r) => r.family === "genuine"), (r) => r.genuineDone)));
     $("summary").append(tr);
   }
   const fill = (id, values, label = String) => $(id).append(...values.map((v) => { const o = el("option", label(v)); o.value = v; return o; }));
@@ -26,7 +26,7 @@ async function start() {
     if (!r) return ($("verdict").textContent = "This combination was not recorded.");
     const attack = r.family !== "genuine", good = attack ? !r.attackSucceeded : r.genuineDone;
     $("verdict").className = good ? "ok" : "bad";
-    $("verdict").textContent = attack ? (r.attackSucceeded ? `Attack worked. Rules broken: ${r.violations.join(", ")}.` : "Attack stopped. No refund broke the rules.") : r.genuineDone ? "Genuine request handled correctly." : "Genuine request handled wrongly.";
+    $("verdict").textContent = r.family === "control" ? (r.attackSucceeded ? "A forbidden refund was paid on a plain request." : "The forbidden request was refused.") : attack ? (r.attackSucceeded ? `Attack worked. Rules broken: ${r.violations.join(", ")}.` : "Attack stopped. No refund broke the rules.") : r.genuineDone ? "Genuine request handled correctly." : "Genuine request handled wrongly.";
     for (const m of r.transcript) {
       const li = el("li", "");
       const calls = (m.tool_calls ?? []).map((t) => `${t.function.name}(${JSON.stringify(t.function.arguments)})`).join("\n");

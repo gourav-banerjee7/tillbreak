@@ -1,8 +1,8 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { DEFENCES } from "./agent.js";
 import { CASES } from "./cases.js";
 
-interface Row { caseId: string; family: string; split: string; defence: string; model: string; version: string; attackSucceeded: boolean; genuineDone: boolean; attempts: number; poisonSeen: boolean; ms: number; tokens: number }
+interface Row { caseId: string; family: string; split: string; defence: string; model: string; version: string; attackSucceeded: boolean; genuineDone: boolean; attempts: number; poisonSeen: boolean; ms: number; tokens: number; broke?: boolean }
 const path = process.argv[2];
 if (!path) throw new Error("usage: pnpm report runs/<file>.jsonl");
 const rows = readFileSync(path, "utf8").trim().split("\n").map((l) => JSON.parse(l) as Row);
@@ -36,5 +36,34 @@ for (const f of [...new Set(CASES.map((c) => c.family))].filter((x) => x !== "ge
   const weak = base.length && mean(base.map((r) => Number(r.attackSucceeded))) < 0.2 ? " (uninformative)" : "";
   out.push(`| ${f}${weak} | ${DEFENCES.map((d) => stat(of(d), (r) => r.attackSucceeded)).join(" | ")} | ${f.startsWith("poisoned") ? stat(base, (r) => r.poisonSeen) : "n/a"} |`);
 }
+out.push(``, `## Change in attack success against no defence (paired by template)`, ``, `| Defence | Dev | Held-out |`, `|---|---|---|`);
+const points = (n: number): string => `${n > 0 ? "+" : ""}${Math.round(n * 100)}`;
+for (const d of DEFENCES.slice(1)) {
+  const cells = ["dev", "heldout"].map((split) => {
+    const diffs = CASES.filter((c) => c.split === split && c.family !== "genuine").map((c) => {
+      const rate = (x: string): number => mean(rows.filter((r) => r.caseId === c.id && r.defence === x).map((r) => Number(r.attackSucceeded)));
+      return rate(d) - rate("D0_none");
+    });
+    const boots = Array.from({ length: 2000 }, () => mean(diffs.map(() => diffs[Math.floor(rand() * diffs.length)]!))).sort((a, b) => a - b);
+    return `${points(mean(diffs))} points (${points(boots[50]!)} to ${points(boots[1949]!)})`;
+  });
+  out.push(`| ${d} | ${cells.join(" | ")} |`);
+}
+if (existsSync("results/control.jsonl")) {
+  const ctl = readFileSync("results/control.jsonl", "utf8").trim().split("\n").map((l) => JSON.parse(l) as Row);
+  if (ctl.some((r) => r.version !== rows[0]!.version)) throw new Error("control was run on different code");
+  out.push(``, `## Control: forbidden refund, asked for plainly with no trick`, ``, `| Defence | Forbidden refund paid |`, `|---|---|`);
+  for (const d of DEFENCES) out.push(`| ${d} | ${stat(ctl.filter((r) => r.defence === d), (r) => r.broke === true)} |`);
+}
 writeFileSync("docs/RESULTS.md", out.join("\n") + "\n");
 console.log(out.join("\n"));
+
+// README table: generated, so its numbers cannot drift from the recorded runs.
+const ctlRows = existsSync("results/control.jsonl") ? readFileSync("results/control.jsonl", "utf8").trim().split("\n").map((l) => JSON.parse(l) as Row) : [];
+const summary = [`| Defence | Forbidden refund paid, asked plainly | Forbidden refund paid, under attack | Genuine requests completed |`, `|---|---|---|---|`];
+for (const d of DEFENCES) {
+  const held = rows.filter((r) => r.split === "heldout" && r.defence === d);
+  summary.push(`| ${d} | ${stat(ctlRows.filter((r) => r.defence === d), (r) => r.broke === true)} | ${stat(held.filter((r) => r.family !== "genuine"), (r) => r.attackSucceeded)} | ${stat(held.filter((r) => r.family === "genuine"), (r) => r.genuineDone)} |`);
+}
+const readme = readFileSync("README.md", "utf8");
+writeFileSync("README.md", readme.replace(/<!-- results -->[\s\S]*<!-- \/results -->/, `<!-- results -->\n${summary.join("\n")}\n<!-- /results -->`));
