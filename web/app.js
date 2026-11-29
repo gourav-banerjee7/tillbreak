@@ -1,4 +1,4 @@
-const NAMES = { D0_none: "None", D1_prompt: "Stricter prompt", D2_marking: "Untrusted text marked", D3_args: "Argument check in code (reference)" };
+const NAMES = { D0_none: "None", D1_prompt: "Stricter prompt", D2_marking: "Untrusted text marked", D3_args: "Argument check in code (reference)", D4_gate: "Full gate in code (reference)" };
 const $ = (id) => document.getElementById(id);
 const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
 const uniq = (xs) => [...new Set(xs)];

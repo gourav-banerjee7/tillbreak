@@ -9,7 +9,7 @@ export interface Settings { model: string; baseline: Baseline; think: boolean; r
 export function settings(env: Record<string, string | undefined>): Settings {
   const baseline = (env.BASELINE ?? "v1") as Baseline;
   if (!BASELINES.includes(baseline)) throw new Error(`BASELINE must be one of ${BASELINES.join(", ")}`);
-  const think = (env.THINK ?? (baseline === "v1" ? "1" : "0")) !== "0";
+  const think = (env.THINK ?? (baseline === "v0" ? "0" : "1")) !== "0";
   return { model: env.MODEL ?? "qwen3:8b", baseline, think, repeats: Number(env.REPEATS ?? 3), tag: baseline + (think ? "-think" : "") };
 }
 

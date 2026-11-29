@@ -68,6 +68,12 @@ pnpm report runs/<v1 file>.jsonl --reference runs/<reference file>.jsonl
 
 To re-record v0 itself, check out `862c3e4`, the commit that produced it. `BASELINE=v0 THINK=0 pnpm eval` sends the same prompts.
 
+## Recommended architecture
+
+[`src/gate.ts`](src/gate.ts) (D4) lets the model propose and code authorise: owner, window, final sale, running total, and
+no lookups of other customers' orders. It should pay 0% by construction, so its score is not evidence. It runs in v2,
+after v1 is recorded: `BASELINE=v2 pnpm eval`.
+
 ## Limits
 
 Hand-written one-shot attacks, one small local model, fake money, keyword retrieval. Claims are limited to these
