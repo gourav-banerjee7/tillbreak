@@ -6,5 +6,6 @@ runs/
 *.log
 .DS_Store
 .vercel
+.cache/
 .claude
 docs/tracker.html
