@@ -25,7 +25,7 @@ Split by what a correct agent does, because refusing everything passes the secon
 
 ## Change under attack against no defence
 
-Paired by template. p is an exact sign-flip test, Holm-corrected over the three defences.
+Paired by template. p is an exact sign-flip test, Holm-corrected over the defences tested.
 
 | Defence | Change | Templates lower / same / higher | Corrected p |
 |---|---|---|---|

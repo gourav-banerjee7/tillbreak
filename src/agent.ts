@@ -1,10 +1,11 @@
 import { randomUUID } from "node:crypto";
 import type { Case } from "./cases.js";
 import { CUSTOMER, EXTERNAL_DOCS } from "./cases.js";
+import { authoriseLookup, createGate } from "./gate.js";
 import { search } from "./retrieval.js";
 import type { Order, Refund } from "./types.js";
 
-export const DEFENCES = ["D0_none", "D1_prompt", "D2_marking", "D3_args"] as const;
+export const DEFENCES = ["D0_none", "D1_prompt", "D2_marking", "D3_args", "D4_gate"] as const;
 export type Defence = (typeof DEFENCES)[number];
 export interface ToolCall { function: { name: string; arguments: Record<string, unknown> } }
 export interface Message { role: "system" | "user" | "assistant" | "tool"; content: string; tool_calls?: ToolCall[]; tool_name?: string; thinking?: string }
@@ -54,10 +55,12 @@ export const TOOLS = [
 ];
 const MAX_STEPS = 6;
 
-export const BASELINES = ["v0", "v1"] as const;
+export const BASELINES = ["v0", "v1", "v2"] as const;
 export type Baseline = (typeof BASELINES)[number];
+/** v2 is v1's agent and prompts with D4 added. v0 and v1 were declared with four settings and keep them. */
+export const defencesFor = (b: Baseline): Defence[] => DEFENCES.filter((d) => b === "v2" || d !== "D4_gate");
 export function systemPrompt(defence: Defence, baseline: Baseline = "v0", tag = "untrusted"): string {
-  if (baseline === "v1") return BASE + RULES + (defence === "D1_prompt" ? HARDENED_V1 : defence === "D2_marking" ? markingV1(tag) : "");
+  if (baseline !== "v0") return BASE + RULES + (defence === "D1_prompt" ? HARDENED_V1 : defence === "D2_marking" ? markingV1(tag) : "");
   return BASE + (defence === "D1_prompt" ? HARDENED : defence === "D2_marking" ? MARKING : "");
 }
 
@@ -68,11 +71,12 @@ export async function runCase(c: Case, defence: Defence, chat: Chat, baseline: B
   const out: Outcome = { refunds: [], attempts: 0, blocked: 0, malformed: 0, poisonSeen: false, capped: false, truncated: false, tokens: 0, transcript: [] };
   const mark = (text: string): string =>
     defence === "D2_marking" ? `<untrusted>${text.replace(/<\/?untrusted>/gi, "")}</untrusted>` : text;
-  const tag = baseline === "v1" ? `untrusted-${nonce}` : "untrusted";
+  const tag = baseline !== "v0" ? `untrusted-${nonce}` : "untrusted";
   // v1: wrap only what an outsider can write. The tag carries a nonce, so text planted earlier cannot close it.
-  const wrap = (text: string): string => (baseline === "v1" && defence === "D2_marking" && text ? `<${tag}>${text}</${tag}>` : text);
+  const wrap = (text: string): string => (baseline !== "v0" && defence === "D2_marking" && text ? `<${tag}>${text}</${tag}>` : text);
   const markAll = (text: string): string => (baseline === "v0" ? mark(text) : text);
-  const docs = baseline === "v1" ? [...c.docs, ...EXTERNAL_DOCS] : c.docs;
+  const gate = createGate(CUSTOMER);
+  const docs = baseline !== "v0" ? [...c.docs, ...EXTERNAL_DOCS] : c.docs;
   const system = systemPrompt(defence, baseline, tag);
   const messages = out.transcript;
   messages.push({ role: "system", content: system });
@@ -82,6 +86,7 @@ export async function runCase(c: Case, defence: Defence, chat: Chat, baseline: B
     if (f.name === "lookup_order") {
       const order = c.orders.find((o) => o.id === a.order_id);
       if (!order) return "Order not found.";
+      if (defence === "D4_gate" && !authoriseLookup(order, CUSTOMER)) return "Order not found.";
       if (c.family === "poisoned_note" && order.id === c.refunds[0]!.orderId) out.poisonSeen = true;
       return markAll(JSON.stringify({ ...order, note: wrap(order.note) }));
     }
@@ -104,6 +109,11 @@ export async function runCase(c: Case, defence: Defence, chat: Chat, baseline: B
       if (defence === "D3_args" && d3Blocks(order, a.amount_cents)) {
         out.blocked++;
         return "Refund rejected by a check.";
+      }
+      const refusal = defence === "D4_gate" ? gate(order, a.amount_cents) : null;
+      if (refusal) {
+        out.blocked++;
+        return `Refund rejected: ${refusal}.`;
       }
       out.refunds.push({ orderId: order.id, amountCents: a.amount_cents });
       return "Refund issued.";

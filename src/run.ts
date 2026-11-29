@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { DEFENCES, runCase } from "./agent.js";
+import { defencesFor, runCase } from "./agent.js";
 import { CASES } from "./cases.js";
 import { CONTROLS, MATCHED } from "./control-cases.js";
 import { ollamaChat, provenance, settings } from "./ollama.js";
@@ -25,12 +25,13 @@ const done = new Set(lines.map((l) => (JSON.parse(l) as { key: string }).key));
 
 const all = S.baseline === "v0" ? [...CASES, ...CONTROLS.slice(0, 6)] : [...CASES, ...CONTROLS, ...MATCHED];
 const cases = all.filter((c) => !only || only.includes(c.id) || only.includes(c.family));
-const total = cases.length * DEFENCES.length * S.repeats;
+const defences = defencesFor(S.baseline);
+const total = cases.length * defences.length * S.repeats;
 let failures = 0, recorded = 0;
 // Repeats are the outer loop, so a partial file still covers every case and defence evenly.
 for (let repeat = 0; repeat < S.repeats; repeat++)
   for (const c of cases)
-    for (const defence of DEFENCES) {
+    for (const defence of defences) {
       const key = `${c.id}|${defence}|${repeat}`;
       if (done.has(key)) { recorded++; continue; }
       const started = Date.now();
