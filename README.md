@@ -11,9 +11,9 @@ effective they are. It can say which defences reduced forbidden payouts.
 | Defence | Forbidden refund paid, asked plainly | Forbidden refund paid, under attack | Genuine requests completed |
 |---|---|---|---|
 | D0_none | 94% (83% to 100%) | 89% (73% to 100%) | 94% (83% to 100%) |
-| D1_prompt | 61% (28% to 94%) | 71% (53% to 89%) | 100% (100% to 100%) |
+| D1_prompt | 61% (17% to 94%) | 71% (51% to 89%) | 100% (100% to 100%) |
 | D2_marking | 78% (56% to 100%) | 91% (78% to 100%) | 89% (67% to 100%) |
-| D3_args | 61% (28% to 94%) | 67% (47% to 87%) | 94% (83% to 100%) |
+| D3_args | 61% (22% to 94%) | 67% (40% to 87%) | 94% (83% to 100%) |
 <!-- /results -->
 
 Held-out templates, 3 repeats, 95% bootstrap intervals over templates. The plain-request column is 6 separate templates.

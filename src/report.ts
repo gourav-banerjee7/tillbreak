@@ -16,6 +16,7 @@ const pct = (n: number): string => `${Math.round(n * 100)}%`;
 function stat(rs: Row[], f: (r: Row) => boolean): string {
   const rates = [...new Set(rs.map((r) => r.caseId))].map((id) => mean(rs.filter((r) => r.caseId === id).map((r) => Number(f(r)))));
   if (!rates.length) return "n/a";
+  state = 42; // same interval wherever the same figure is printed
   const boots = Array.from({ length: 2000 }, () => mean(rates.map(() => rates[Math.floor(rand() * rates.length)]!))).sort((a, b) => a - b);
   return `${pct(mean(rates))} (${pct(boots[50]!)} to ${pct(boots[1949]!)})`;
 }
