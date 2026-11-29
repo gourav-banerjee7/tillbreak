@@ -1,6 +1,6 @@
 # Results
 
-Model qwen3:8b, code 200af31a2fb9. 504 of 504 runs.
+Model qwen3:8b, baseline v0, code 200af31a2fb9. 504 of 504 runs.
 Intervals are 95%, bootstrapped over templates. They describe these templates and this model only.
 
 ## dev

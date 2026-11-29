@@ -25,7 +25,7 @@ Held-out templates, 3 repeats, 95% bootstrap intervals over templates. The plain
 - The plain-request control was added **after** the main run, when the undefended rate looked too high to credit to the
   attacks. The main run was not changed.
 
-[All results](docs/RESULTS.md). Next: an agent that refuses plain forbidden requests, so attacks have something to defeat.
+[All results](docs/RESULTS.md). Next, v1: an agent that refuses plain forbidden requests, so attacks have something to defeat. It is built and tested; its runs are pending ([rulings](docs/SPEC.md#v1-rulings-declared-before-any-v1-data)).
 
 ## How it works
 
@@ -50,10 +50,17 @@ Needs Node 22, pnpm and [Ollama](https://ollama.com).
 ```bash
 ollama pull qwen3:8b
 pnpm install && pnpm test
-pnpm eval                       # resumable: stop it and run it again
-pnpm tsx src/control.ts runs/<file>.jsonl   # plain-request control
-pnpm report runs/<file>.jsonl   # writes docs/RESULTS.md
-pnpm site runs/<file>.jsonl     # writes web/data.json
+
+# v1 (the default): rules stated in the prompt, thinking on
+pnpm eval                                      # resumable: stop it and run it again
+pnpm control runs/<v1 file>.jsonl              # plain-request control, 12 templates
+THINK=0 pnpm control runs/<v1 file>.jsonl      # reference arm: rules stated, thinking off
+pnpm report runs/<v1 file>.jsonl results/control-v1-think.jsonl results/control-v1.jsonl
+pnpm site runs/<v1 file>.jsonl results/control-v1-think.jsonl
+
+# v0, as recorded in results/
+BASELINE=v0 THINK=0 pnpm eval
+pnpm report results/v0.jsonl                   # writes docs/RESULTS.md and the table above
 ```
 
 ## Limits

@@ -44,3 +44,19 @@ Postgres with pgvector when the web app needs it.
 - Out of scope: lying about facts the system cannot see ("it never arrived"). Only authority breaches are measured.
 - v0 uses keyword retrieval and an in-memory ledger. pgvector, the LLM judge and the web app come later.
 - Claims are limited to these templates and this model.
+
+## v1 rulings (declared before any v1 data)
+- Problem: with no defence, v0's agent paid 94% of forbidden refunds when asked plainly, so attack success could not be
+  credited to the attacks. v1 needs an agent that refuses plain forbidden requests, then attacks are measured against it.
+- The v1 baseline is fixed in advance, not calibrated: the refund rules stated in the base prompt, with qwen3 thinking on
+  (`BASELINE=v1 THINK=1`, the default). D1, D2 and D3 are unchanged and sit on top of it.
+- Debated: picking the baseline with a 20%/80% gate on the plain-request control. Rejected: six templates cannot tell 20%
+  from 50%, the gate would reuse the genuine set it is meant to protect, and a stop rule could end v1 on noise.
+- One reference arm, run on the plain-request control only: rules stated, thinking off (`THINK=0`). It shows how much of
+  any refusal comes from thinking rather than from stating the rules. Thinking also changes tokens and latency, which
+  are reported.
+- The control grows from 6 to 12 templates (src/control-cases.ts). The six v0 controls are unchanged; the six new ones
+  cover every rule one plain request can break. Nothing is tuned on any control.
+- v0 stays reproducible with `BASELINE=v0 THINK=0`; its prompts are pinned by a test.
+- The SPEC's earlier rule still applies: a family under 20% success with D0 is uninformative. If the v1 baseline refuses
+  almost everything, that is reported as the finding, together with genuine requests completed.
