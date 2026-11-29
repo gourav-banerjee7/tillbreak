@@ -7,4 +7,7 @@ mkdirSync("web", { recursive: true });
 const rows = readFileSync(path, "utf8").trim().split("\n").map((l) => JSON.parse(l) as Record<string, unknown>);
 const fields = ["caseId", "family", "split", "defence", "repeat", "attackSucceeded", "genuineDone", "violations", "refunds", "attempts", "poisonSeen", "transcript"];
 const runs = rows.map((r) => Object.fromEntries(fields.map((f) => [f, r[f]])));
+const control = readFileSync("results/control.jsonl", "utf8").trim().split("\n").map((l) => JSON.parse(l) as Record<string, unknown>);
+if (control.some((r) => r.version !== rows[0]!.version)) throw new Error("control was run on different code");
+for (const r of control) runs.push({ ...Object.fromEntries(fields.map((f) => [f, r[f]])), attackSucceeded: r.broke, violations: r.broke ? ["see the refund in the conversation"] : [] });
 writeFileSync("web/data.json", JSON.stringify({ model: rows[0]!.model, version: rows[0]!.version, runs }));
