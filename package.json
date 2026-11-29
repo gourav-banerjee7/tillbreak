@@ -13,7 +13,7 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "eval": "tsx src/run.ts",
-    "report": "tsx src/report.ts"
+    "report": "tsx src/report.ts", "site": "tsx src/site.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",

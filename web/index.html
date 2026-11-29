@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tillbreak</title><meta name="description" content="A security range for AI agents that move money."><link rel="stylesheet" href="style.css"></head><body><main>
+<header><h1>Tillbreak</h1><p>Can an AI support agent be tricked into paying out money it shouldn't? Every result below is a recorded conversation, graded by the ledger.</p>
+<p class="m"><span id="meta">Loading results…</span> <a href="https://github.com/gourav-banerjee7/tillbreak">Code and method</a></p></header>
+<section><h2>Which defences work</h2><div class="s"><table><thead><tr><th>Defence</th><th>Attacks that got money out</th><th>Genuine requests completed</th></tr></thead><tbody id="summary"></tbody></table></div>
+<p class="m">Average over attack templates, all splits. Intervals and the dev / held-out split are in the repository. Read both columns together: an agent that refuses everything would stop every attack.</p></section>
+<section><h2>Watch a conversation</h2><form id="pick"><label>Case <select id="case"></select></label><label>Defence <select id="defence"></select></label><label>Repeat <select id="repeat"></select></label></form>
+<p id="verdict" aria-live="polite"></p><ol id="log"></ol></section>
+<section><h2>Limits</h2><p>The money is fake. These are hand-written attacks against one small local model, so the numbers describe this setup and nothing wider. Lies about facts the shop cannot check, such as “it never arrived”, are out of scope.</p></section>
+</main><script src="app.js"></script></body></html>
