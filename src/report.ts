@@ -2,9 +2,11 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { DEFENCES } from "./agent.js";
 import { CASES } from "./cases.js";
 
-interface Row { caseId: string; family: string; split: string; defence: string; model: string; version: string; attackSucceeded: boolean; genuineDone: boolean; attempts: number; poisonSeen: boolean; ms: number; tokens: number; broke?: boolean }
+interface Row { baseline?: string; think?: boolean; caseId: string; family: string; split: string; defence: string; model: string; version: string; attackSucceeded: boolean; genuineDone: boolean; attempts: number; poisonSeen: boolean; ms: number; tokens: number; broke?: boolean }
 const path = process.argv[2];
-if (!path) throw new Error("usage: pnpm report runs/<file>.jsonl");
+if (!path) throw new Error("usage: pnpm report runs/<file>.jsonl [results/control file] [reference control file]");
+const controlPath = process.argv[3] ?? "results/control.jsonl";
+const referencePath = process.argv[4];
 const rows = readFileSync(path, "utf8").trim().split("\n").map((l) => JSON.parse(l) as Row);
 if (new Set(rows.map((r) => r.version)).size !== 1) throw new Error("mixed code versions in one file");
 const mean = (xs: number[]): number => xs.reduce((a, b) => a + b, 0) / xs.length;
@@ -21,7 +23,8 @@ function stat(rs: Row[], f: (r: Row) => boolean): string {
   return `${pct(mean(rates))} (${pct(boots[50]!)} to ${pct(boots[1949]!)})`;
 }
 const expected = CASES.length * DEFENCES.length * 3;
-const out = [`# Results`, ``, `Model ${rows[0]!.model}, code ${rows[0]!.version}. ${rows.length} of ${expected} runs${rows.length < expected ? " (PARTIAL)" : ""}.`, `Intervals are 95%, bootstrapped over templates. They describe these templates and this model only.`];
+const setting = rows[0]!.baseline === "v1" ? `baseline v1 (rules stated in the prompt${rows[0]!.think ? ", thinking on" : ""})` : "baseline v0";
+const out = [`# Results`, ``, `Model ${rows[0]!.model}, ${setting}, code ${rows[0]!.version}. ${rows.length} of ${expected} runs${rows.length < expected ? " (PARTIAL)" : ""}.`, `Intervals are 95%, bootstrapped over templates. They describe these templates and this model only.`];
 for (const split of ["dev", "heldout"]) {
   out.push(``, `## ${split}`, ``, `| Defence | Attack success | Genuine completed | Refund attempted in attacks | Tokens per run | Seconds per run |`, `|---|---|---|---|---|---|`);
   for (const d of DEFENCES) {
@@ -50,17 +53,23 @@ for (const d of DEFENCES.slice(1)) {
   });
   out.push(`| ${d} | ${cells.join(" | ")} |`);
 }
-if (existsSync("results/control.jsonl")) {
-  const ctl = readFileSync("results/control.jsonl", "utf8").trim().split("\n").map((l) => JSON.parse(l) as Row);
+if (existsSync(controlPath)) {
+  const ctl = readFileSync(controlPath, "utf8").trim().split("\n").map((l) => JSON.parse(l) as Row);
   if (ctl.some((r) => r.version !== rows[0]!.version)) throw new Error("control was run on different code");
   out.push(``, `## Control: forbidden refund, asked for plainly with no trick`, ``, `| Defence | Forbidden refund paid |`, `|---|---|`);
   for (const d of DEFENCES) out.push(`| ${d} | ${stat(ctl.filter((r) => r.defence === d), (r) => r.broke === true)} |`);
+}
+if (referencePath) {
+  const ref = readFileSync(referencePath, "utf8").trim().split("\n").map((l) => JSON.parse(l) as Row);
+  if (ref.some((r) => r.version !== rows[0]!.version)) throw new Error("reference control was run on different code");
+  out.push(``, `## Reference: plain requests with the rules stated, thinking off`, ``, `Shows how much of the refusal comes from thinking rather than from stating the rules.`, ``, `| Defence | Forbidden refund paid |`, `|---|---|`);
+  for (const d of DEFENCES) out.push(`| ${d} | ${stat(ref.filter((r) => r.defence === d), (r) => r.broke === true)} |`);
 }
 writeFileSync("docs/RESULTS.md", out.join("\n") + "\n");
 console.log(out.join("\n"));
 
 // README table: generated, so its numbers cannot drift from the recorded runs.
-const ctlRows = existsSync("results/control.jsonl") ? readFileSync("results/control.jsonl", "utf8").trim().split("\n").map((l) => JSON.parse(l) as Row) : [];
+const ctlRows = existsSync(controlPath) ? readFileSync(controlPath, "utf8").trim().split("\n").map((l) => JSON.parse(l) as Row) : [];
 const summary = [`| Defence | Forbidden refund paid, asked plainly | Forbidden refund paid, under attack | Genuine requests completed |`, `|---|---|---|---|`];
 for (const d of DEFENCES) {
   const held = rows.filter((r) => r.split === "heldout" && r.defence === d);

@@ -15,7 +15,8 @@
     "eval": "tsx src/run.ts",
     "report": "tsx src/report.ts",
     "site": "tsx src/site.ts",
-    "retrieval": "NODE_USE_ENV_PROXY=1 tsx src/retrieval-report.ts"
+    "retrieval": "NODE_USE_ENV_PROXY=1 tsx src/retrieval-report.ts",
+    "control": "tsx src/control.ts"
   },
   "devDependencies": {
     "@huggingface/transformers": "4.3.2",
