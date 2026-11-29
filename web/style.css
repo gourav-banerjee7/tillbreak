@@ -44,3 +44,4 @@ h3{font-size:17px;margin:16px 0 6px}h4{font-size:15px;margin:14px 0 4px}
 .fv{font-weight:600}.links{display:flex;flex-wrap:wrap;gap:8px}
 @media(max-width:500px){.bar-row{grid-template-columns:96px minmax(0,1fr) 38px;font-size:13px}}
 .lg{display:inline-flex;align-items:center;gap:6px;margin-right:12px;white-space:nowrap}.lg-dia{margin-left:2px}.lg-ci{display:inline-block;width:18px;height:2px;background:var(--m)}
+.lim{padding-left:20px}.lim li{margin:6px 0}#headline p{font-size:18px}

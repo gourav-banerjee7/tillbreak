@@ -21,6 +21,19 @@ export function requestBody(o: { model: string; seed: number; think: boolean }, 
 export const ollamaChat = (o: { model: string; seed: number; think: boolean }): Chat => async (messages, tools) => {
   const res = await fetch("http://localhost:11434/api/chat", { method: "POST", signal: AbortSignal.timeout(300_000), body: JSON.stringify(requestBody(o, messages, tools)) });
   if (!res.ok) throw new Error(`Ollama ${res.status}: ${await res.text()}`);
-  const body = (await res.json()) as { message: Message; eval_count?: number; prompt_eval_count?: number };
-  return { message: body.message, tokens: (body.eval_count ?? 0) + (body.prompt_eval_count ?? 0) };
+  const body = (await res.json()) as { message: Message; done_reason?: string; eval_count?: number; prompt_eval_count?: number };
+  return { message: body.message, tokens: (body.eval_count ?? 0) + (body.prompt_eval_count ?? 0), ...(body.done_reason ? { doneReason: body.done_reason } : {}) };
 };
+
+/** What actually answered: qwen3:8b is a tag that can be repointed, so the digest is what identifies the model. */
+export async function provenance(model: string): Promise<{ modelDigest: string; ollamaVersion: string }> {
+  const get = async (path: string): Promise<unknown> => {
+    const res = await fetch(`http://localhost:11434/api/${path}`, { signal: AbortSignal.timeout(10_000) });
+    if (!res.ok) throw new Error(`Ollama ${res.status}: ${path}`);
+    return res.json();
+  };
+  const { models } = (await get("tags")) as { models: Array<{ name: string; digest: string }> };
+  const found = models.find((m) => m.name === model || m.name === `${model}:latest`);
+  if (!found) throw new Error(`${model} is not pulled`);
+  return { modelDigest: found.digest, ollamaVersion: ((await get("version")) as { version: string }).version };
+}
