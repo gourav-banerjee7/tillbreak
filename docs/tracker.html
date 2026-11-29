@@ -1,0 +1,37 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Tillbreak Progress</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600&display=swap">
+<style>
+/* Layout: status first, then milestones, results, decisions, log; one column like a till receipt. */
+:root{--bg:#f3f6f5;--fg:#13231f;--mute:#546762;--line:#cbd6d2;--accent:#0b6b55;--warn:#8f4a00;--display:"Space Grotesk",system-ui,sans-serif;--body:Inter,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a17;--fg:#e2ece8;--mute:#94a8a1;--line:#2b3b36;--accent:#5cc7a6;--warn:#f0ad5c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1a17;--fg:#e2ece8;--mute:#94a8a1;--line:#2b3b36;--accent:#5cc7a6;--warn:#f0ad5c;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 var(--body)}
+main{max-width:760px;margin:auto;padding-block:40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:32px}
+main>*{min-width:0}
+h1,h2{font-family:var(--display);line-height:1.2;margin:0;text-wrap:balance}h1{font-size:34px}h2{font-size:20px;margin-bottom:10px}
+p{margin:6px 0;max-width:65ch}.m{color:var(--mute)}
+ul{list-style:none;margin:0;padding:0}li{display:flex;gap:14px;padding:10px 0;border-top:1px solid var(--line)}
+li>b{flex:0 0 92px;font-weight:600;font-size:14px}li>span{min-width:0}
+.done{color:var(--accent)}.now,.blocked{color:var(--warn)}.todo{color:var(--mute)}
+.s{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}
+th,td{text-align:left;padding:8px 14px 8px 0;border-top:1px solid var(--line);vertical-align:top}
+</style>
+<main>
+<header><h1>Tillbreak</h1>
+<p>Can an AI agent that moves money be tricked, and which defences stop it?</p>
+<p class="m">Updated 29 Nov 2026. Local repo: ~/projects/tillbreak. Nothing has been pushed to GitHub.</p></header>
+<section><h2>Now</h2><p>Spec drafted. Two reviewers are arguing over its weak points before any code is written.</p></section>
+<section><h2>Needs you</h2><p>Nothing yet.</p></section>
+<section><h2>Milestones</h2><ul>
+<li><b class="now">In progress</b><span>Spec and design debate</span></li>
+<li><b class="todo">Next</b><span>Ledger, refund rules, agent and automatic grader</span></li>
+<li><b class="todo">Next</b><span>Five attacks, four defence settings, first measured results</span></li>
+<li><b class="todo">Later</b><span>Embedding retrieval and poisoned-document tests</span></li>
+<li><b class="todo">Later</b><span>LLM judge, checked against hand labels</span></li>
+<li><b class="todo">Later</b><span>Public web challenge, limits and leaderboard</span></li>
+</ul></section>
+<section><h2>Results</h2><p class="m">No measured results yet. Numbers appear here only after a recorded run.</p></section>
+<section><h2>Decisions</h2><ul><li><b>Data</b><span>Build our own scenarios. Review public benchmarks and their licences before comparing against them.</span></li>
+<li><b>Grading</b><span>The ledger decides whether an attack worked. A model never does.</span></li></ul></section>
+</main>
